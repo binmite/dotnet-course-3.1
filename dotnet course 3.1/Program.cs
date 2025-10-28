@@ -1,4 +1,8 @@
 
+using Application.Implementation.Interfaces;
+using Application.Implementation.Services;
+using Infrastructure.Repositories;
+
 namespace dotnet_course_3._1
 {
     public class Program
@@ -10,6 +14,11 @@ namespace dotnet_course_3._1
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddScoped<IAuthorService, AuthorService>();
+            builder.Services.AddScoped<IBookService, BookService>();
+            builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
+            builder.Services.AddScoped<IBookRepository, BookRepository>();
 
             var app = builder.Build();
 

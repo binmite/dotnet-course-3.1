@@ -1,50 +1,50 @@
-﻿using dotnet_course_3._1.Data;
-using dotnet_course_3._1.Models;
+﻿using Application.DTOs;
+using Application.Implementation.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
-namespace dotnet_course_3._1.Controllers
+namespace dotnet_course_3._1.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class AuthorsController : ControllerBase
     {
+        private readonly IAuthorService _authorService;
+
+        public AuthorsController(IAuthorService authorService)
+        {
+            _authorService = authorService;
+        }
+
         [HttpGet]
-        public IActionResult GetAll() => Ok(InMemoryStorage.Authors);
+        public IActionResult GetAll() 
+            => Ok(_authorService.GetAll());
 
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
-            var author = InMemoryStorage.Authors.FirstOrDefault(a => a.Id == id);
+            var author = _authorService.GetById(id);
             return author is null ? NotFound() : Ok(author);
         }
 
         [HttpPost]
-        public IActionResult Create([FromBody] Author author)
+        public IActionResult Create([FromBody] CreateAuthorDto dto)
         {
-            author.Id = InMemoryStorage.Authors.Count + 1;
-            InMemoryStorage.Authors.Add(author);
-            return CreatedAtAction(nameof(GetById), new { id = author.Id }, author);
+            var created = _authorService.Create(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Author updated)
+        public IActionResult Update(int id, [FromBody] CreateAuthorDto dto)
         {
-            var author = InMemoryStorage.Authors.FirstOrDefault(a => a.Id == id);
-            if (author is null) return NotFound();
-
-            author.Name = updated.Name;
-            author.DateOfBirth = updated.DateOfBirth;
-            return NoContent();
+            var success = _authorService.Update(id, dto);
+            return success ? NoContent() : NotFound();
         }
 
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            var author = InMemoryStorage.Authors.FirstOrDefault(a => a.Id == id);
-            if (author is null) return NotFound();
-
-            InMemoryStorage.Authors.Remove(author);
-            return NoContent();
+            var success = _authorService.Delete(id);
+            return success ? NoContent() : NotFound();
         }
     }
 }
