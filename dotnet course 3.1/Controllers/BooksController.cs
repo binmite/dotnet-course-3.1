@@ -1,5 +1,5 @@
-﻿using dotnet_course_3._1.Data;
-using dotnet_course_3._1.Models;
+﻿using Application.DTOs;
+using Application.Implementation.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace dotnet_course_3._1.Controllers
@@ -8,50 +8,49 @@ namespace dotnet_course_3._1.Controllers
     [Route("api/[controller]")]
     public class BooksController : ControllerBase
     {
+        private readonly IBookService _bookService;
+
+        public BooksController(IBookService bookService)
+        {
+            _bookService = bookService;
+        }
+
         [HttpGet]
-        public IActionResult GetAll() => Ok(InMemoryStorage.Books);
+        public IActionResult GetAll() 
+            => Ok(_bookService.GetAll());
 
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
-            var book = InMemoryStorage.Books.FirstOrDefault(b => b.Id == id);
+            var book = _bookService.GetById(id);
+
             return book is null ? NotFound() : Ok(book);
         }
 
         [HttpPost]
-        public IActionResult Create([FromBody] Book book)
+        public IActionResult Create([FromBody] CreateBookDto dto)
         {
-            if (string.IsNullOrWhiteSpace(book.Title))
-                return BadRequest("Название книги не может быть пустым.");
+            var created = _bookService.Create(dto);
 
-            book.Id = InMemoryStorage.Books.Count + 1;
-            InMemoryStorage.Books.Add(book);
-            return CreatedAtAction(nameof(GetById), new { id = book.Id }, book);
+            return created is null
+                ? BadRequest("Название книги не может быть пустым.")
+                : CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Book updated)
+        public IActionResult Update(int id, [FromBody] CreateBookDto dto)
         {
-            var book = InMemoryStorage.Books.FirstOrDefault(b => b.Id == id);
-            if (book is null) return NotFound();
+            var success = _bookService.Update(id, dto);
 
-            if (string.IsNullOrWhiteSpace(updated.Title))
-                return BadRequest("Название книги не может быть пустым.");
-
-            book.Title = updated.Title;
-            book.PublishedYear = updated.PublishedYear;
-            book.AuthorId = updated.AuthorId;
-            return NoContent();
+            return success ? NoContent() : BadRequest("Название книги не может быть пустым или книга не найдена.");
         }
 
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            var book = InMemoryStorage.Books.FirstOrDefault(b => b.Id == id);
-            if (book is null) return NotFound();
+            var success = _bookService.Delete(id);
 
-            InMemoryStorage.Books.Remove(book);
-            return NoContent();
+            return success ? NoContent() : NotFound();
         }
     }
 }

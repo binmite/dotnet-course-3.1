@@ -1,9 +1,11 @@
-﻿namespace dotnet_course_3._1.Models
+﻿namespace Domain.Models
 {
     public class Author
     {
         public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
+        
+        public string Name { get; set; }
+        
         public DateTime DateOfBirth { get; set; }
     }
 }

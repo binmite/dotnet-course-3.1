@@ -1,6 +1,6 @@
-﻿using dotnet_course_3._1.Models;
+﻿using Domain.Models;
 
-namespace dotnet_course_3._1.Data
+namespace Domain.Data
 {
     public static class InMemoryStorage
     {
